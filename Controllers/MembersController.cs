@@ -38,6 +38,17 @@ public class MembersController(
         return Ok(members.Update(id, request));
     }
 
+    // Silme kimlikle yapılır; aynı adlı başka üye etkilenmez. Aidat kaydı varsa 409 döner.
+    [HttpDelete("deleteMember/{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public IActionResult Delete(int id)
+    {
+        members.Delete(id);
+        return NoContent();
+    }
+
     [HttpGet("getMemberLessons/{id:int}")]
     public ActionResult<MemberLessonsDto> GetLessons(int id)
     {
