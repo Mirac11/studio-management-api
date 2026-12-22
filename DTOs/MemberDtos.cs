@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace StudioManagement.DTOs;
 
 // Üye, ders kaydı ve aidat işlemlerinde kullanılan JSON alanlarını tanımlar.
-public record MemberDto(int Id, string Name);
+public record MemberDto(int Id, string Name, decimal MonthlyFee);
 
 public record MemberLessonsDto(
     int MemberId,
@@ -20,7 +20,8 @@ public record MembershipDueDto(
     decimal Amount,
     bool IsPaid,
     bool IsRecorded,
-    string Currency);
+    string Currency,
+    DateOnly? PaidOn = null);
 
 public class MemberRequest
 {

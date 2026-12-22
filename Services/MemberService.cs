@@ -11,23 +11,26 @@ public class MemberService(IStudioRepository repository)
     // Repository'den gelen üye kayıtlarını, ekrana gereken alanları taşıyan DTO'lara çevirir.
     public IReadOnlyList<MemberDto> GetMembers() => repository.GetMembers().Select(ToDto).ToArray();
     public MemberDto GetById(int id) => ToDto(GetRequiredMember(id));
-    public MemberDto Create(MemberRequest request) => ToDto(repository.AddMember(ValidateName(request.Name)));
-
+    public MemberDto Create(MemberRequest request) => ToDto(repository.AddMember(InputRules.Name(request.Name, "Üye adı")));
     public MemberDto Update(int id, MemberRequest request)
     {
         GetRequiredMember(id);
-        repository.UpdateMemberName(id, ValidateName(request.Name));
+        repository.UpdateMemberName(id, InputRules.Name(request.Name, "Üye adı"));
         return GetById(id);
     }
 
-    internal Member GetRequiredMember(int id) => repository.GetMember(id) ?? throw new KeyNotFoundException("Üye bulunamadı.");
-    private static MemberDto ToDto(Member member) => new(member.Id, member.Name);
-
-    private static string ValidateName(string? name)
+    // Silme kimlikle yapılır: aynı adlı iki üyeden yalnızca seçilen kayıt silinir.
+    // Aidat kaydı olan üye silinmez; ödeme geçmişi raporlardan sessizce kaybolmasın.
+    public void Delete(int id)
     {
-        var trimmed = name?.Trim() ?? "";
-        if (trimmed.Length < 2 || trimmed.Length > 100)
-            throw new ValidationException("Üye adı boş olamaz; 2-100 karakter olmalıdır.");
-        return trimmed;
+        var member = GetRequiredMember(id);
+        var dueCount = repository.GetDues(memberId: id).Count;
+        if (dueCount > 0)
+            throw new ConflictException($"{member.Name} adlı üyenin {dueCount} aidat kaydı var. Raporlar bozulmasın diye önce Aidatlar ekranından bu kayıtları silin.");
+        // Ders seçimleri ve oturum kayıtları yalnızca bağlantıdır; üye ile birlikte silinir.
+        repository.DeleteMember(id);
     }
+
+    internal Member GetRequiredMember(int id) => repository.GetMember(id) ?? throw new KeyNotFoundException("Üye bulunamadı.");
+    private static MemberDto ToDto(Member member) => new(member.Id, member.Name, member.MonthlyFee);
 }

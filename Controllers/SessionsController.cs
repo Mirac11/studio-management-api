@@ -19,6 +19,10 @@ public class SessionsController(SessionService service) : ControllerBase
     public ActionResult<IReadOnlyList<SessionDto>> GetSessions([FromQuery] DateOnly? date, [FromQuery] int? roomId)
         => Ok(service.GetSessions(date, roomId));
 
+    // Haftalık takvim için: verilen tarihin haftası (Pazartesi-Pazar).
+    [HttpGet("getWeekSessions")]
+    public ActionResult<IReadOnlyList<SessionDto>> GetWeek([FromQuery] DateOnly? date) => Ok(service.GetWeek(date));
+
     [HttpGet("getSessionById/{id:int}")]
     public ActionResult<SessionDto> GetById(int id)
     {
@@ -37,5 +41,16 @@ public class SessionsController(SessionService service) : ControllerBase
     public ActionResult<SessionDto> Update(int id, SessionRequest request)
     {
         return Ok(service.Update(id, request));
+    }
+
+    // Kayıtlı üyesi olan oturum silinmez: 409 Conflict ve nedeni döner.
+    [HttpDelete("deleteSession/{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public IActionResult Delete(int id)
+    {
+        service.Delete(id);
+        return NoContent();
     }
 }
