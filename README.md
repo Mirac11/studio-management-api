@@ -100,6 +100,8 @@ Supabase'deki `studio.rooms` tablosundan silinir.
 | ✚ Aidatlar | GET `/api/dues/getDues?period=&status=paid\|pending\|all` · POST `createDue` · PUT `updateDueStatus/{memberId}/{period}` · DELETE `deleteDue/{memberId}/{period}` | Ödendi yapılınca `paidOn` = bugün |
 | ✚ Raporlar | GET `/api/reports/getCollectionReport?date=` | Haftalık/aylık tahsilat, bekleyen aidat, son 6 ay |
 
+Her isteğin açıklaması, kuralı ve hata kodlarının anlamı Swagger'da (http://localhost:5050/swagger) da yazar.
+
 Örnek gövdeler: `{"name":"Kayıt Odası"}` · `{"name":"Zeynep","hourlyFee":500}` ·
 `{"date":"2026-12-24","time":"21.30","lessonTypeId":2,"roomId":1,"trainerId":5}` ·
 `{"sessionId":10,"memberId":3}` · `{"memberId":3,"period":"2026-12","amount":1000}` · `{"isPaid":true}`.
@@ -119,6 +121,9 @@ ekleme/güncelleme/listeleme, `ApiExceptionFilter`, Dockerfile ve `scripts/verif
 - `UpdateTrainer` artık adı da günceller; `getTrainers` ve `getMembers` yanıtlarına ücret alanı eklendi.
 - `ApiExceptionFilter`: 409 Conflict eklendi; servis kontrolünü atlayan yabancı anahtar/benzersizlik
   ihlali de 409'a çevrilir (veritabanı ikinci güvence).
+- Swagger: `Program.cs` içinde başlık/açıklama ve XML yorumları bağlandı, `.csproj` XML belge dosyası üretir.
+  Her controller ve istek `///` yorumlarıyla Türkçe açıklanır: yolun yanında özet, açılınca kural ve örnek gövde,
+  Responses bölümünde 400/404/409'un bu istekte ne anlama geldiği.
 - CORS'a `DELETE` metodu eklendi. Para/ad/dönem kuralları `InputRules` içinde toplandı.
 - `01_schema.sql`: yeni tablo, sütun, indeks ve yetkiler (aşağıda).
 

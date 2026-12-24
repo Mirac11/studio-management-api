@@ -4,11 +4,13 @@ using StudioManagement.Services;
 
 namespace StudioManagement.Controllers;
 
-// Ana sayfanın özet isteğini DashboardService’e iletir.
+/// <summary>Genel Bakış: panelin ana sayfasındaki özet kartları. İstek DashboardService'e iletilir.</summary>
 [ApiController]
 [Route("api/dashboard")]
 public class DashboardController(DashboardService service) : ControllerBase
 {
+    /// <summary>Ana sayfa özetini getirir: salon, üye ve eğitmen sayıları.</summary>
+    /// <response code="200">Özet sayılar.</response>
     [HttpGet("getDashboardSummary")]
     public ActionResult<DashboardSummaryDto> GetSummary()
     {

@@ -5,6 +5,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <UserSecretsId>studio-management-api-local</UserSecretsId>
+    <!-- /// açıklamaları Swagger'da görünsün diye XML dosyası üretilir; açıklaması olmayan üyeler için uyarı verilmez. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />

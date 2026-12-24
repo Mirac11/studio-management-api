@@ -4,6 +4,7 @@ using StudioManagement.Controllers;
 using StudioManagement.Repositories;
 using StudioManagement.Services;
 using Npgsql;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,7 +38,21 @@ builder.Services.AddControllers(options => options.Filters.Add<ApiExceptionFilte
             });
     });
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Tını Müzik Stüdyosu API",
+        Version = "v1",
+        Description = "Tını Müzik Stüdyosu yönetim panelinin (React) konuştuğu API. "
+            + "Akış: Controller → Service (iş kuralları) → Repository (Memory veya Supabase/PostgreSQL). "
+            + "Hatalar ProblemDetails olarak döner: 400 = giriş geçersiz, 404 = kayıt yok, "
+            + "409 = işlem bir kurala takıldı (ör. bağlı kaydı olan veri silinemez); nedeni `detail` alanındadır."
+    });
+    // Controller'lardaki /// açıklamaları her isteğin yanında ve grup başlıklarında gösterir.
+    var xmlFile = Path.Combine(AppContext.BaseDirectory, $"{typeof(Program).Assembly.GetName().Name}.xml");
+    options.IncludeXmlComments(xmlFile, includeControllerXmlComments: true);
+});
 
 builder.Services.AddSingleton<StudioClock>();
 // Memory geçicidir ve uygulama yeniden başlayınca sıfırlanır; Postgres veriyi kalıcı saklar.
